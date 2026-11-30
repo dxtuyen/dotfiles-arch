@@ -41,7 +41,13 @@ window#waybar {
   background: #32302f;
 }
 #workspaces { margin-left: 0; padding: 0; }
-#scratchpad { margin: 0 5px; padding: 0 2px; color: @txt; }
+#scratchpad { 
+  margin-left:  0; 
+  padding-left: 8px; 
+  margin-right: 5px;
+  color: @txt; 
+  border-left: 2px solid #45403d;
+}
 #workspaces button {
   color: @txt;
   background: transparent;
