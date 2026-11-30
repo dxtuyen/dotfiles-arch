@@ -123,10 +123,8 @@
     "spacing": 2,
     "sway/scratchpad": {
       "format": "<span font_family='Font Awesome 7 Free'></span> {count}",
-      "on-click": "~/.local/bin/scratchpad-menu",
       "show-empty": false,
-      "tooltip": true,
-      "tooltip-format": "{app}: {title}"
+      "tooltip": false,
     },
     "sway/workspaces": {
       "disable-auto-back-and-forth": true,
