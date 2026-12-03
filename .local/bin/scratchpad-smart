@@ -8,17 +8,9 @@ action=$(swaymsg -r -t get_tree | jq -r '
   def is_popup:
     (.app_id // "" | test("scratchpad-terminal|obsidian|ticktick|goldendict"; "i"))
     or ((.marks // []) | length > 0);
-  def is_dialog_popup:
-    ((.window_properties.window_type? // "") == "dialog")
-    or ((.window_properties.window_role? // "") | test("^(pop-up|bubble|task_dialog|Preferences|About)$"))
-    or ((.window_properties.window_type? // "") == "menu")
-    or ((.app_id // "") == "xdg-desktop-portal-gtk")
-    or ((.name // "") == "Save File");
-
   [. | .. | objects] as $nodes |
   ($nodes | map(select(.focused? == true)) | first // {}) as $focused |
-  if (($focused | is_dialog_popup) | not)
-     and (($focused | is_scratchpad) or (($focused.floating? // "") | test("on$"))) then
+  if ($focused | is_scratchpad) and (($focused | is_popup) | not) then
     "stash"
   else
     ($nodes | map(select(is_scratchpad and (is_popup | not))) | reverse | .[0].id // null) as $id |
