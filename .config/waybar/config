@@ -51,12 +51,6 @@
       "format": " ",
       "tooltip": false
     },
-    "custom/swayview": {
-      "format": "<span font_family='Font Awesome 7 Free'></span>",
-      "on-click": "pkill -x swayview || swayview",
-      "tooltip": true,
-      "tooltip-format": "Workspace overview · Super+Tab"
-    },
     "group/status": {
       "modules": [
         "idle_inhibitor",
@@ -73,7 +67,6 @@
       "clock"
     ],
     "modules-left": [
-      "custom/swayview",
       "sway/workspaces",
       "sway/scratchpad",
       "sway/mode"
