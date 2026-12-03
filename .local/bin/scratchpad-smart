@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Read the tree once, then let one jq pass choose the action and target.
+action=$(swaymsg -r -t get_tree | jq -r '
+  def is_scratchpad:
+    (.scratchpad_state? // "none") != "none";
+  def is_popup:
+    (.app_id // "" | test("scratchpad-terminal|obsidian|ticktick|goldendict"; "i"))
+    or ((.marks // []) | length > 0);
+
+  [. | .. | objects] as $nodes |
+  ($nodes | map(select(.focused? == true)) | first // {}) as $focused |
+  if $focused.window_type? != "dialog"
+     and (($focused | is_scratchpad) or (($focused.floating? // "") | test("on$"))) then
+    "stash"
+  else
+    ($nodes | map(select(is_scratchpad and (is_popup | not))) | reverse | .[0].id // null) as $id |
+    if $id == null then "none" else "show\t\($id)" end
+  end
+')
+
+case "$action" in
+  none)
+    exit 0
+    ;;
+  stash)
+    swaymsg move scratchpad
+    ;;
+  $'show\t'*)
+    id=${action#*$'\t'}
+    [[ "$id" =~ ^[0-9]+$ ]] || exit 1
+    swaymsg "[con_id=$id] scratchpad show"
+    ;;
+  *)
+    printf 'Unexpected scratchpad action: %s\n' "$action" >&2
+    exit 1
+    ;;
+esac
