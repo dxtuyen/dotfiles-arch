@@ -10,10 +10,12 @@ action=$(swaymsg -r -t get_tree | jq -r '
     or ((.marks // []) | length > 0);
   [. | .. | objects] as $nodes |
   ($nodes | map(select(.focused? == true)) | first // {}) as $focused |
-  if ($focused | is_scratchpad) and (($focused | is_popup) | not) then
+  ($nodes | map(select(is_scratchpad))) as $scratchpads |
+  if ($focused | is_scratchpad) then
     "stash"
   else
-    ($nodes | map(select(is_scratchpad and (is_popup | not))) | reverse | .[0].id // null) as $id |
+    ((($scratchpads | map(select(is_popup | not)) | reverse) +
+      ($scratchpads | map(select(is_popup))) | .[0].id) // null) as $id |
     if $id == null then "none" else "show\t\($id)" end
   end
 ')

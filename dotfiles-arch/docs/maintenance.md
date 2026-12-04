@@ -4,13 +4,18 @@
 
 ```bash
 findmnt /boot
-sudo pacman -Syu
-paru -Sua --devel --review
+paru
 ```
 
-`--devel` kiểm tra commit mới của các gói VCS như `*-git`; Paru sẽ build lại
-gói khi có commit mới. Sau khi nâng cấp, xem các file `.pacnew` bằng `pacdiff`.
-Nếu ứng dụng AUR báo thiếu thư viện sau full upgrade, kiểm tra gói cần build
+`paru` không có đối số chạy nâng cấp toàn hệ thống (`-Syu`), gồm kho chính thức
+và AUR. Trên máy này, `/etc/paru.conf` bật `Devel` nên Paru còn dò commit mới
+của gói VCS như `*-git`; nó sẽ hỏi review recipe theo cấu hình hiện có. Trên
+máy mới, chạy `sudoedit /etc/paru.conf` một lần và bật dòng `Devel` để `paru`
+một mình cũng kiểm tra gói `-git`. Nếu chưa cấu hình, dùng
+`paru -Syu --devel --review` cho lần đó.
+
+Sau khi nâng cấp, xem các file `.pacnew` bằng `pacdiff`. Nếu ứng dụng AUR báo
+thiếu thư viện sau full upgrade, kiểm tra gói cần build
 lại bằng `checkrebuild`. Xem [ghi chú package](packages.md).
 
 ## Kiểm tra khi có lỗi

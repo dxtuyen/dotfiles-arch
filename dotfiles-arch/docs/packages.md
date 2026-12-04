@@ -19,6 +19,10 @@ makepkg --syncdeps --install
 cd "$HOME/dotfiles-arch"
 ```
 
+Để sau này chỉ cần gõ `paru` mà vẫn dò commit mới của gói `-git`, mở cấu hình
+Paru một lần bằng `sudoedit /etc/paru.conf` và bật dòng `Devel`. Nếu chưa bật
+mục này, dùng `paru -Syu --devel --review` khi cập nhật.
+
 Danh sách `packages/aur.txt` là các gói AUR cho bộ desktop. Chạy script để cài
 các gói chưa có trong một giao dịch; Paru sẽ xử lý dependency và cho bạn xem
 lại recipe trước khi xác nhận. Script không cập nhật gói đã cài; cập nhật AUR
