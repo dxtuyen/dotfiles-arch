@@ -12,3 +12,4 @@ bibata-cursor-theme-bin
 gruvbox-plus-icon-theme
 brave-bin
 visual-studio-code-bin
+ticktick

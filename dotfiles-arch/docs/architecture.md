@@ -23,7 +23,8 @@ thường; nếu GUI sửa chúng, thay đổi sẽ hiện trong `dotfiles statu
 
 ## Hệ thống và package
 
-`pkglist.txt` liệt kê package kho chính thức. AUR, Flatpak và PKGBUILD local được
+`pkglist.txt` là danh sách gói kho chính thức cho bộ desktop mặc định;
+`packages/optional.txt` chỉ chứa gói máy ảo. AUR và PKGBUILD local được
 xử lý riêng bằng công cụ upstream; repo không viết package resolver.
 
 File trong `system/` không được bare Git tự chép vào `/etc`. `setup-system.sh`

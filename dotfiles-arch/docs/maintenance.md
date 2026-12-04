@@ -5,11 +5,13 @@
 ```bash
 findmnt /boot
 sudo pacman -Syu
-paru -Sua --review
-flatpak update --user
+paru -Sua --devel --review
 ```
 
-Sau khi nâng cấp, xem các file `.pacnew` bằng `pacdiff`. Nếu ứng dụng AUR báo thiếu thư viện sau full upgrade, kiểm tra gói cần build lại bằng `checkrebuild`. Xem [ghi chú package](packages.md).
+`--devel` kiểm tra commit mới của các gói VCS như `*-git`; Paru sẽ build lại
+gói khi có commit mới. Sau khi nâng cấp, xem các file `.pacnew` bằng `pacdiff`.
+Nếu ứng dụng AUR báo thiếu thư viện sau full upgrade, kiểm tra gói cần build
+lại bằng `checkrebuild`. Xem [ghi chú package](packages.md).
 
 ## Kiểm tra khi có lỗi
 

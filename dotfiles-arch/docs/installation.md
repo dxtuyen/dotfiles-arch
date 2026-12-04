@@ -252,24 +252,36 @@ dotfiles checkout
 Nếu checkout báo file trùng, kiểm tra và chuyển riêng file đó sang nơi sao lưu
 rồi chạy lại. Bản `~/.bashrc` trong repo đã có alias `dotfiles`.
 
-## 8. Cài package
+## 8. Cài gói
 
-Cài các gói chính thức theo danh sách của máy Intel. Nếu dùng phần cứng khác,
-điều chỉnh driver trước khi cài.
+Cài theo thứ tự dưới đây bằng tài khoản thường. `pacman` cài gói từ kho chính
+thức; AUR và PKGBUILD local được xử lý riêng ở
+[docs/packages.md](packages.md). Nếu dùng phần cứng khác, điều chỉnh driver
+trong `pkglist.txt` trước khi cài.
+
+**Gói chính thức cho desktop Sway:**
 
 ```bash
 sudo pacman -Syu --needed - < "$HOME/dotfiles-arch/pkglist.txt"
 ```
 
-Tiếp theo, cài các gói trong `packages/aur.txt` và theme GTK local. Danh sách
-Flatpak và MySQL là tùy chọn. Xem [cách cài Paru, AUR và Flatpak](packages.md).
+**Gói máy ảo tùy chọn:** chỉ chạy nếu bạn cần máy ảo.
+
+```bash
+sudo pacman -S --needed - < "$HOME/dotfiles-arch/packages/optional.txt"
+```
+
+Sau đó làm theo [hướng dẫn Paru, AUR và theme GTK local](packages.md). Danh
+sách AUR là các gói desktop trong repo; máy chủ cơ sở dữ liệu chạy trong
+Podman, không cài `mysql84` trên host.
 
 ## 9. Áp dụng cấu hình hệ thống
 
 Từ TTY của user thường, đọc `setup-system.sh` và các file trong `system/`.
 Stage `system` chép cấu hình vào hệ thống, dựng lại initramfs, thêm nhóm cho
-user và enable các dịch vụ cho lần boot sau. Cài đủ các gói ở bước 8 trước,
-đặc biệt là `libvirt` và `fcitx5-lotus-bin`.
+user và enable các dịch vụ cho lần boot sau. Trước đó, hoàn tất các gói cần
+dùng ở bước 8, đặc biệt là `fcitx5-lotus-bin`; chỉ cần `libvirt` nếu đã cài
+nhóm gói máy ảo.
 
 ```bash
 cd "$HOME/dotfiles-arch"

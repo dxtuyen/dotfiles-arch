@@ -3,4 +3,4 @@ set -euo pipefail
 exec "$HOME/.local/bin/sway-popup" popup-ticktick \
   --match 'app_id="(?i)^(com\.ticktick\.)?ticktick$"' \
   --match 'class="(?i)^(com\.ticktick\.)?ticktick$"' \
-  -- flatpak run --user com.ticktick.TickTick
+  -- ticktick

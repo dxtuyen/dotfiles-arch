@@ -1,11 +1,14 @@
-# Cài gói cho máy mới
+# Cài AUR và gói local
 
-Cài gói kho chính thức theo [bước 8](installation.md#8-cài-package). Thực hiện các bước sau trong tài khoản thường.
+Đây là phần tiếp theo của [bước cài gói](installation.md#8-cài-gói):
+`pkglist.txt` và `packages/optional.txt` được cài bằng `pacman`; trang này
+hướng dẫn các gói AUR và PKGBUILD local. Thực hiện bằng tài khoản thường.
 
-## AUR
+## 1. Cài Paru và các gói AUR
 
 Đọc [PKGBUILD](https://wiki.archlinux.org/title/PKGBUILD), `.SRCINFO` và các file
-recipe trước khi build. Trên máy mới, bootstrap `paru-bin` như user thường:
+recipe trước khi build. Trên máy mới, cài công cụ build và bootstrap `paru-bin`
+như user thường:
 
 ```bash
 sudo pacman -S --needed base-devel git
@@ -16,21 +19,26 @@ makepkg --syncdeps --install
 cd "$HOME/dotfiles-arch"
 ```
 
-Đọc danh sách `packages/aur.txt`. Cài từng gói bằng `paru -S --needed TÊN_GÓI`, xem PKGBUILD và dependency trước khi xác nhận. Stage chung cần unit Lotus do `fcitx5-lotus-bin` cung cấp.
+Danh sách `packages/aur.txt` là các gói AUR cho bộ desktop. Chạy script để cài
+các gói chưa có trong một giao dịch; Paru sẽ xử lý dependency và cho bạn xem
+lại recipe trước khi xác nhận. Script không cập nhật gói đã cài; cập nhật AUR
+theo [quy trình bảo trì](maintenance.md):
 
-## Theme GTK local
+```bash
+cd "$HOME/dotfiles-arch"
+./install-aur.sh
+```
+
+Script bỏ qua dòng trống, chú thích và các gói đã cài. Nếu chỉ muốn một vài
+gói, chạy `paru -S --needed TÊN_GÓI` cho từng gói. TickTick có tên gói AUR là
+`ticktick`. Stage system cần unit Lotus do `fcitx5-lotus-bin` cung cấp.
+
+## 2. Cài theme GTK local
+
+PKGBUILD local cũng cần được đọc trước khi build:
 
 ```bash
 cd "$HOME/dotfiles-arch/packages/local/gruvbox-gtk-theme"
 less PKGBUILD
 makepkg --syncdeps --install
-```
-
-## Gói tùy chọn
-
-MySQL được liệt kê riêng trong `packages/aur-database.txt`. Nếu dùng ứng dụng trong `packages/flatpak.txt`, thêm Flathub cho user rồi cài theo app ID.
-
-```bash
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user flathub com.ticktick.TickTick
 ```
