@@ -1,15 +1,12 @@
 return {
-  -- Language tools come from packages/development.txt and pacman.
-  { "mason-org/mason.nvim", enabled = false },
-  { "mason-org/mason-lspconfig.nvim", enabled = false },
   {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
-        lua_ls = { mason = false },
-        bashls = { mason = false },
-        pyright = { mason = false },
-        ruff = { mason = false },
+        lua_ls = {},
+        bashls = {},
+        pyright = {},
+        ruff = {},
       },
     },
   },
