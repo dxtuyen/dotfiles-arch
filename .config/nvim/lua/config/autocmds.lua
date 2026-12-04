@@ -1,2 +1,6 @@
--- LazyVim loads its default autocmds automatically.
--- Add local autocmds here as workflow needs arise.
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "text", "markdown" },
+  callback = function()
+    vim.opt_local.spell = false
+  end,
+})
