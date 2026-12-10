@@ -60,8 +60,8 @@ for_window [app_id="scratchpad-terminal"] move scratchpad, scratchpad show, mark
 for_window [app_id="(?i)^(md\.obsidian\.)?obsidian$"] floating enable, move scratchpad, scratchpad show, resize set width 70 ppt height 80 ppt, move position center, mark --add popup-obsidian
 for_window [class="(?i)^(md\.obsidian\.)?obsidian$"] floating enable, move scratchpad, scratchpad show, resize set width 70 ppt height 80 ppt, move position center, mark --add popup-obsidian
 # Mod+c shows or hides the floating TickTick window.
-for_window [app_id="(?i)^(com\.ticktick\.)?ticktick$"] floating enable, move scratchpad, scratchpad show, resize set width 60 ppt height 75 ppt, move position center, mark --add popup-ticktick
-for_window [class="(?i)^(com\.ticktick\.)?ticktick$"] floating enable, move scratchpad, scratchpad show, resize set width 60 ppt height 75 ppt, move position center, mark --add popup-ticktick
+for_window [app_id="(?i)^(com\.ticktick\.)?ticktick$"] floating enable, move scratchpad, scratchpad show, resize set width 65 ppt height 75 ppt, move position center, mark --add popup-ticktick
+for_window [class="(?i)^(com\.ticktick\.)?ticktick$"] floating enable, move scratchpad, scratchpad show, resize set width 65 ppt height 75 ppt, move position center, mark --add popup-ticktick
 # WireMix runs inside Foot; keep the audio mixer in a compact floating window.
 for_window [app_id="wiremix"] floating enable, resize set width 50 ppt height 60 ppt
 for_window [app_id="bluetui"] floating enable, resize set 750 px 500 px
