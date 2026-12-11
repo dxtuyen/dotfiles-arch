@@ -14,7 +14,7 @@
 window#waybar {
   background: #282828;
   color: @txt;
-  border-top: 1px solid #3c3836;
+  border-top: 1px solid #5a524c;
 }
 
 #workspaces,
@@ -70,7 +70,7 @@ window#waybar {
 #workspaces button.empty { color: @muted; }
 #workspaces button.focused, #workspaces button.active {
   color: @txt-strong;
-  background: #3c3836;
+  background: #45403d;
   border-bottom-color: #a89984;
 }
 #workspaces button.urgent { color: #e78a4e; border-bottom-color: #e78a4e; }
