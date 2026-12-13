@@ -11,7 +11,12 @@ fi
 windows_json=$(swaymsg -r -t get_tree | jq -c '
   def scratchpads:
     if (.scratchpad_state? // "none") != "none" then
-      {id: .id, app_id: (.app_id // ""), marks: (.marks // []), label: (
+      {id: .id, app_id: (.app_id // ""), marks: (.marks // []), shortcut: (
+        ((.app_id // "") | test("scratchpad-terminal|obsidian|superproductivity|io[.]github[.]xiaoyifang[.]goldendict_ng"; "i")) or
+        ((.window_properties.class // "") | test("(?i)^(md[.]obsidian[.]obsidian|obsidian|superproductivity|goldendict(-ng)?)$")) or
+        ((.marks // []) | any(. == "popup-terminal" or . == "popup-obsidian" or
+                              . == "popup-superproductivity" or . == "popup-goldendict"))
+      ), label: (
         [.. | objects | select(.pid? != null) |
           ((if .app_id == "scratchpad-terminal" then "T · " else "" end) +
            (.name // "Untitled"))] | unique | join(" | ") |
@@ -21,10 +26,10 @@ windows_json=$(swaymsg -r -t get_tree | jq -c '
     else
       (.nodes[]?, .floating_nodes[]?) | scratchpads
     end;
-  def is_popup:
-    (.app_id | test("scratchpad-terminal|obsidian|ticktick|goldendict"; "i")) or (.marks | length > 0);
+  def is_shortcut:
+    .shortcut;
   [.. | objects | select(.type? == "workspace" and .name? == "__i3_scratch") | scratchpads]
-  | (map(select(is_popup | not)) | reverse) + map(select(is_popup))
+  | (map(select(is_shortcut | not)) | reverse) + map(select(is_shortcut))
 ')
 count=$(jq 'length' <<<"$windows_json")
 if [ "$count" -eq 0 ]; then
@@ -37,12 +42,27 @@ if [ "${1:-}" = --show-all ]; then
   exec swaymsg -q "$commands"
 fi
 
-rows=$count
+shortcut_count=$(jq '[.[] | select(.shortcut)] | length' <<<"$windows_json")
+normal_count=$((count - shortcut_count))
+items=()
+item_windows=()
+for ((index = 0; index < count; index++)); do
+  if [ "$index" -eq "$normal_count" ] && [ "$shortcut_count" -gt 0 ]; then
+    items+=("────────── PHÍM TẮT ──────────")
+    item_windows+=(-1)
+  fi
+  label=$(jq -r --argjson index "$index" '.[$index].label' <<<"$windows_json")
+  items+=("$((index + 1)). $label")
+  item_windows+=("$index")
+done
+rows=${#items[@]}
 [ "$rows" -le 10 ] || rows=10
-choice=$(jq -r 'to_entries[] | "\(.key + 1). \(.value.label)"' <<<"$windows_json" |
+choice=$(printf '%s\n' "${items[@]}" |
   menu_pick S "$rows" 0 'Type to filter · Enter to show · Esc to cancel' 720) || exit 0
-[[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -lt "$count" ] || exit 0
-id=$(jq -r --argjson index "$choice" '.[$index].id' <<<"$windows_json")
+[[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -lt "${#items[@]}" ] || exit 0
+window_index=${item_windows[$choice]}
+[[ "$window_index" =~ ^[0-9]+$ ]] || exit 0
+id=$(jq -r --argjson index "$window_index" '.[$index].id' <<<"$windows_json")
 [[ "$id" =~ ^[0-9]+$ ]] || exit 1
 
 if response=$(swaymsg -r "[con_id=$id workspace=__focused__] focus"); then

@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-exec "$HOME/.local/bin/sway-popup" popup-obsidian \
-  --match 'app_id="(?i)^(md\.obsidian\.)?obsidian$"' \
-  --match 'class="(?i)^(md\.obsidian\.)?obsidian$"' \
-  -- obsidian

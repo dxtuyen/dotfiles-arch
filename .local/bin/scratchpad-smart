@@ -6,8 +6,7 @@ action=$(swaymsg -r -t get_tree | jq -r '
   def is_scratchpad:
     (.scratchpad_state? // "none") != "none";
   def is_popup:
-    (.app_id // "" | test("scratchpad-terminal|obsidian|ticktick|goldendict"; "i"))
-    or ((.marks // []) | length > 0);
+    ((.marks // []) | length > 0);
   [. | .. | objects] as $nodes |
   ($nodes | map(select(.focused? == true)) | first // {}) as $focused |
   ($nodes | map(select(is_scratchpad))) as $scratchpads |

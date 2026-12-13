@@ -100,6 +100,7 @@ sof-firmware
 sound-theme-freedesktop
 starship
 sudo
+super-productivity
 sway
 swaybg
 swayidle

@@ -2,7 +2,10 @@
 
 ## Từ điển
 
-Khôi phục thư mục từ điển cùng file MDX, MDD và các tài nguyên đi kèm. Thoát hẳn GoldenDict, rồi áp cấu hình và thêm đúng thư mục chứa từ điển. Thay đường dẫn ví dụ bằng đường dẫn trên máy mới.
+Khôi phục thư mục từ điển cùng file MDX, MDD và các tài nguyên đi kèm. GoldenDict
+được cấu hình không dùng tray; Sway giữ cửa sổ chính trong scratchpad. Nhấn
+`Mod+G` để bật/tắt popup, hoặc `Mod+Q` để đóng ứng dụng. Thoát hẳn GoldenDict
+trước khi áp cấu hình. Thay đường dẫn ví dụ bằng đường dẫn trên máy mới.
 
 ```bash
 goldendict-anki-config --dictionary "$HOME/Dictionary/Longman"
@@ -26,8 +29,8 @@ goldendict-anki-config --check
    restart Anki. Anki Sync không cài add-on cho máy mới. Nếu restore add-on từ
    backup, kiểm tra tương thích với phiên bản Anki đang dùng.
 5. Giữ cửa sổ Anki chính mở, hoàn tất import/sync/chuyển profile và đóng các
-   cửa sổ import/card editor. Nếu GoldenDict đang ẩn, nhấn `Mod+G` để gọi lại.
-   Đóng cửa sổ GoldenDict để thoát ứng dụng, rồi chạy:
+   cửa sổ import/card editor. Dùng `Mod+G` để bật/tắt popup GoldenDict nếu cần.
+   Thoát hẳn GoldenDict, rồi chạy:
 
    ```bash
    anki-longman-setup

@@ -34,8 +34,8 @@ cd "$HOME/dotfiles-arch"
 ```
 
 Script bỏ qua dòng trống, chú thích và các gói đã cài. Nếu chỉ muốn một vài
-gói, chạy `paru -S --needed TÊN_GÓI` cho từng gói. TickTick có tên gói AUR là
-`ticktick`. Stage system cần unit Lotus do `fcitx5-lotus-bin` cung cấp.
+gói, chạy `paru -S --needed TÊN_GÓI` cho từng gói. Stage system cần unit Lotus
+do `fcitx5-lotus-bin` cung cấp.
 
 ## 2. Cài theme GTK local
 
@@ -46,3 +46,24 @@ cd "$HOME/dotfiles-arch/packages/local/gruvbox-gtk-theme"
 less PKGBUILD
 makepkg --syncdeps --install
 ```
+
+## 3. Cài Zalo for Linux
+
+Zalo for Linux là AppImage phát hành bởi cộng đồng, không phải ứng dụng chính
+thức của Zalo/VNG. Script tải AppImage mới nhất cho x86_64 hoặc aarch64 từ
+GitHub Releases, ưu tiên bản ZaDark, rồi cài vào `~/.local/opt/zalo-for-linux`
+và tạo launcher trong menu ứng dụng. Binary không nằm trong Git; chạy lại script
+để kiểm tra và cập nhật. Nếu đã ở phiên bản mới nhất, script không tải lại
+AppImage. SHA-256 của file được đối chiếu với digest GitHub trước khi cài.
+
+Máy cần `curl` và `jq` (đã có trong `pkglist.txt`). Cài hoặc cập nhật bằng user
+thường:
+
+```bash
+cd "$HOME/dotfiles-arch"
+./install-zalo.sh
+```
+
+Âm thanh cuộc gọi cần PipeWire-Pulse hoặc PulseAudio; bộ desktop này đã cài
+`pipewire-pulse`. Xem thêm [README upstream](https://github.com/VN-Linux-Family/zalo-for-linux)
+và [các bản phát hành](https://github.com/VN-Linux-Family/zalo-for-linux/releases).

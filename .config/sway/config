@@ -54,23 +54,26 @@ client.placeholder       #282828 #282828 #d4be98 #45403d #45403d
 client.background        #282828
 
 # Floating rules
-# Keep the popup terminal at Foot's default size, as before.
+# Keep the terminal and Super Productivity as native Sway scratchpads.
 for_window [app_id="scratchpad-terminal"] move scratchpad, scratchpad show, mark --add popup-terminal
-# Native scratchpad toggles; the helper launches an absent application.
 for_window [app_id="(?i)^(md\.obsidian\.)?obsidian$"] floating enable, move scratchpad, scratchpad show, resize set width 70 ppt height 80 ppt, move position center, mark --add popup-obsidian
 for_window [class="(?i)^(md\.obsidian\.)?obsidian$"] floating enable, move scratchpad, scratchpad show, resize set width 70 ppt height 80 ppt, move position center, mark --add popup-obsidian
-# Mod+c shows or hides the floating TickTick window.
-for_window [app_id="(?i)^(com\.ticktick\.)?ticktick$"] floating enable, move scratchpad, scratchpad show, resize set width 65 ppt height 75 ppt, move position center, mark --add popup-ticktick
-for_window [class="(?i)^(com\.ticktick\.)?ticktick$"] floating enable, move scratchpad, scratchpad show, resize set width 65 ppt height 75 ppt, move position center, mark --add popup-ticktick
+for_window [app_id="(?i)^superproductivity$"] floating enable, move scratchpad, scratchpad show, resize set width 70 ppt height 80 ppt, move position center, mark --add popup-superproductivity
+for_window [class="(?i)^superproductivity$"] floating enable, move scratchpad, scratchpad show, resize set width 70 ppt height 80 ppt, move position center, mark --add popup-superproductivity
+# Mod+g toggles the GoldenDict main window as a popup.
+set $gd_wayland app_id="^io[.]github[.]xiaoyifang[.]goldendict_ng$" title="(?i)^(.* - )?GoldenDict-ng$"
+set $gd_xwayland class="(?i)^goldendict(-ng)?$" title="(?i)^(.* - )?GoldenDict-ng$"
+for_window [$gd_wayland] floating enable, move scratchpad, scratchpad show, resize set width 50 ppt height 65 ppt, move position center, mark --add popup-goldendict
+for_window [$gd_xwayland] floating enable, move scratchpad, scratchpad show, resize set width 50 ppt height 65 ppt, move position center, mark --add popup-goldendict
+# Let Sway choose Zalo's floating size and position.
+for_window [app_id="(?i).*zalo.*"] fullscreen disable, floating enable
+for_window [class="(?i).*zalo.*"] fullscreen disable, floating enable
 # WireMix runs inside Foot; keep the audio mixer in a compact floating window.
 for_window [app_id="wiremix"] floating enable, resize set width 50 ppt height 60 ppt
 for_window [app_id="bluetui"] floating enable, resize set 750 px 500 px
 for_window [app_id="impala"] floating enable, resize set width 60 ppt height 65 ppt
 for_window [title="htop"] floating enable, resize set width 50 ppt height 70 ppt
 
-# Only the lookup window uses the scratchpad. Its title may start with the word.
-set $gd_main app_id="^io[.]github[.]xiaoyifang[.]goldendict_ng$" title="^(.* - )?GoldenDict-ng$"
-for_window [$gd_main] floating enable, move scratchpad, scratchpad show, resize set width 50 ppt height 65 ppt, move position center, mark --add popup-goldendict
 # Sioyek: new windows open on the focused workspace.
 for_window [app_id="(?i)^sioyek$"] move container to workspace current
 
@@ -102,13 +105,12 @@ for_window [app_id="(?i)^google-chrome$"] inhibit_idle fullscreen
 # Keybindings - App & Session
 bindsym $mod+Return exec $term
 bindsym --no-repeat $mod+grave exec ~/.local/bin/scratchpad-terminal
-bindsym --no-repeat $mod+o exec ~/.local/bin/obsidian-toggle
-bindsym --no-repeat $mod+c exec ~/.local/bin/ticktick-toggle
-bindsym --no-repeat $mod+g exec ~/.local/bin/sway-popup popup-goldendict --match '$gd_main' -- env QT_QPA_PLATFORMTHEME=qt6ct QT_STYLE_OVERRIDE=Fusion goldendict
+bindsym --no-repeat $mod+o exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^(md\.obsidian\.)?obsidian$"' 'class="(?i)^(md\.obsidian\.)?obsidian$"' -- obsidian
+bindsym --no-repeat $mod+g exec ~/.local/bin/scratchpad-toggle '$gd_wayland' '$gd_xwayland' -- env QT_QPA_PLATFORMTHEME=qt6ct QT_STYLE_OVERRIDE=Fusion goldendict
 bindsym --no-repeat $mod+d exec $menu
 # Return to the workspace just left; repeat to toggle between the two.
 bindsym --no-repeat Mod1+Tab workspace back_and_forth
-# Mod+u opens utilities; Mod+p opens power actions.
+# Mod+u opens utilities; Mod+p toggles Super Productivity; Mod+Shift+p opens power actions.
 # Toggle Sway's native scratchpad; Shift+Mod+- sends the focused window there.
 bindsym $mod+minus scratchpad show
 bindsym $mod+Shift+minus move scratchpad
@@ -119,6 +121,7 @@ bindsym --no-repeat $mod+m exec ~/.local/bin/scratchpad-menu
 bindsym --no-repeat $mod+Shift+equal exec ~/.local/bin/scratchpad-menu --show-all
 # Mod+Tab opens the Sway workspace overview.
 bindsym $mod+Tab exec pkill -x swayview || swayview
+# Close the focused window.
 bindsym $mod+q kill
 
 bindsym $mod+Shift+c exec ~/.local/bin/refresh-session
@@ -201,9 +204,10 @@ mode "resize" {
 # Custom Utilities & Screenshot
 # Toggle Waybar visibility (SIGUSR1 toggles it by default).
 bindsym $mod+Shift+b exec systemctl --user kill --signal=SIGUSR1 --kill-whom=main waybar.service
-# Mod+u opens daily utilities; Mod+p opens session and power actions.
+# Mod+u opens daily utilities; Mod+p toggles Super Productivity.
 bindsym $mod+u exec ~/.local/bin/utilities
-bindsym $mod+p exec ~/.local/bin/utilities --power
+bindsym $mod+p exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^superproductivity$"' 'class="(?i)^superproductivity$"' -- super-productivity --disable-tray
+bindsym $mod+Shift+p exec ~/.local/bin/utilities --power
 bindsym $mod+Escape exec ~/.local/bin/lock-screen
 # Quick language tools: Mod+t translates Vietnamese to English; Shift reverses it;
 # Ctrl+t fixes English. Optional context prefixes: [phi], [sci], [lit], [cas].
