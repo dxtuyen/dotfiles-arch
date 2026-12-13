@@ -105,8 +105,8 @@ for_window [app_id="(?i)^google-chrome$"] inhibit_idle fullscreen
 # Keybindings - App & Session
 bindsym $mod+Return exec $term
 bindsym --no-repeat $mod+grave exec ~/.local/bin/scratchpad-terminal
-bindsym --no-repeat $mod+o exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^(md\.obsidian\.)?obsidian$"' 'class="(?i)^(md\.obsidian\.)?obsidian$"' -- obsidian
-bindsym --no-repeat $mod+g exec ~/.local/bin/scratchpad-toggle '$gd_wayland' '$gd_xwayland' -- env QT_QPA_PLATFORMTHEME=qt6ct QT_STYLE_OVERRIDE=Fusion goldendict
+bindsym --no-repeat $mod+o exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^(md\.obsidian\.)?obsidian$"' 'class="(?i)^(md\.obsidian\.)?obsidian$"' --mark popup-obsidian -- obsidian
+bindsym --no-repeat $mod+g exec ~/.local/bin/scratchpad-toggle '$gd_wayland' '$gd_xwayland' --mark popup-goldendict -- env QT_QPA_PLATFORMTHEME=qt6ct QT_STYLE_OVERRIDE=Fusion goldendict
 bindsym --no-repeat $mod+d exec $menu
 # Return to the workspace just left; repeat to toggle between the two.
 bindsym --no-repeat Mod1+Tab workspace back_and_forth
@@ -206,7 +206,7 @@ mode "resize" {
 bindsym $mod+Shift+b exec systemctl --user kill --signal=SIGUSR1 --kill-whom=main waybar.service
 # Mod+u opens daily utilities; Mod+p toggles Super Productivity.
 bindsym $mod+u exec ~/.local/bin/utilities
-bindsym $mod+p exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^superproductivity$"' 'class="(?i)^superproductivity$"' -- super-productivity --disable-tray
+bindsym $mod+p exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^superproductivity$"' 'class="(?i)^superproductivity$"' --mark popup-superproductivity -- super-productivity --disable-tray
 bindsym $mod+Shift+p exec ~/.local/bin/utilities --power
 bindsym $mod+Escape exec ~/.local/bin/lock-screen
 # Quick language tools: Mod+t translates Vietnamese to English; Shift reverses it;
