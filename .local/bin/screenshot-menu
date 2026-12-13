@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
-# shellcheck source=../lib/tofi-menu.sh
-source "$HOME/.local/lib/dotfiles/tofi-menu.sh"
+# shellcheck source=../lib/launcher-menu.sh
+source "$HOME/.local/lib/dotfiles/launcher-menu.sh"
 
 choice=$(
   {

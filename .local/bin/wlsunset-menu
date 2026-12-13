@@ -19,8 +19,8 @@ if [[ "${1:-}" == status ]]; then
   exit 0
 fi
 
-# shellcheck source=../lib/tofi-menu.sh
-source "$HOME/.local/lib/dotfiles/tofi-menu.sh"
+# shellcheck source=../lib/launcher-menu.sh
+source "$HOME/.local/lib/dotfiles/launcher-menu.sh"
 ids=(warm white natural)
 labels=('Warm · 4000K' 'Cool · 6500K' 'Natural · automatic')
 icons=('' '' '')

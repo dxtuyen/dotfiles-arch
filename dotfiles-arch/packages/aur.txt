@@ -1,6 +1,5 @@
 # Paru resolves AUR dependencies; review every recipe before approving installation.
 # Prefer upstream binaries; keep source builds only when no suitable binary exists.
-tofi
 # The AUR AppImage recipe is outdated; keep the current native GoldenDict package.
 goldendict-ng
 fcitx5-lotus-bin
@@ -13,3 +12,4 @@ gruvbox-plus-icon-theme
 brave-bin
 visual-studio-code-bin
 google-chrome
+tofi

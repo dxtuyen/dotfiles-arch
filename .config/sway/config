@@ -206,7 +206,7 @@ mode "resize" {
 bindsym $mod+Shift+b exec systemctl --user kill --signal=SIGUSR1 --kill-whom=main waybar.service
 # Mod+u opens daily utilities; Mod+p toggles Super Productivity.
 bindsym $mod+u exec ~/.local/bin/utilities
-bindsym $mod+p exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^superproductivity$"' 'class="(?i)^superproductivity$"' --mark popup-superproductivity -- super-productivity --disable-tray
+bindsym $mod+c exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^superproductivity$"' 'class="(?i)^superproductivity$"' --mark popup-superproductivity -- super-productivity
 bindsym $mod+Shift+p exec ~/.local/bin/utilities --power
 bindsym $mod+Escape exec ~/.local/bin/lock-screen
 # Quick language tools: Mod+t translates Vietnamese to English; Shift reverses it;

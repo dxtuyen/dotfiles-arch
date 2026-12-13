@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# shellcheck source=../lib/tofi-menu.sh
-source "$HOME/.local/lib/dotfiles/tofi-menu.sh"
+# shellcheck source=../lib/launcher-menu.sh
+source "$HOME/.local/lib/dotfiles/launcher-menu.sh"
 
 if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --show-all ]; }; then
   echo 'Usage: scratchpad-menu [--show-all]' >&2
   exit 2
 fi
 
-windows_json=$(swaymsg -r -t get_tree | jq -c '
+jq_filter='
   def scratchpads:
     if (.scratchpad_state? // "none") != "none" then
-      {id: .id, app_id: (.app_id // ""), marks: (.marks // []), shortcut: (
+      {id: .id, shortcut: (
         ((.app_id // "") | test("scratchpad-terminal|obsidian|superproductivity|io[.]github[.]xiaoyifang[.]goldendict_ng"; "i")) or
         ((.window_properties.class // "") | test("(?i)^(md[.]obsidian[.]obsidian|obsidian|superproductivity|goldendict(-ng)?)$")) or
         ((.marks // []) | any(. == "popup-terminal" or . == "popup-obsidian" or
@@ -30,39 +30,56 @@ windows_json=$(swaymsg -r -t get_tree | jq -c '
     .shortcut;
   [.. | objects | select(.type? == "workspace" and .name? == "__i3_scratch") | scratchpads]
   | (map(select(is_shortcut | not)) | reverse) + map(select(is_shortcut))
-')
-count=$(jq 'length' <<<"$windows_json")
-if [ "$count" -eq 0 ]; then
+' 
+tree_json=$(swaymsg -r -t get_tree)
+
+if [ "${1:-}" = --show-all ]; then
+  commands=$(jq -r "$jq_filter | map(\"[con_id=\\(.id)] scratchpad show\") | join(\"; \")" <<<"$tree_json")
+  if [ -z "$commands" ]; then
+    notify-send -a scratchpad -i window -t 2000 Scratchpad 'No scratchpad windows'
+    exit 0
+  fi
+  exec swaymsg -q "$commands"
+fi
+
+menu_rows=$(jq -r "$jq_filter
+  | (map(select(.shortcut | not)) | reverse) as \$normal
+  | map(select(.shortcut)) as \$shortcuts
+  | (\$normal + \$shortcuts) as \$windows
+  | (\$normal | length) as \$normal_count
+  | range(0; (\$windows | length)) as \$i
+  | if \$i == \$normal_count and (\$shortcuts | length) > 0 then
+      \"-1\\t────────── PHÍM TẮT ──────────\\n\\(\$windows[\$i].id)\\t\\(\$windows[\$i].label)\"
+    else
+      \"\\(\$windows[\$i].id)\\t\\(\$windows[\$i].label)\"
+    end" <<<"$tree_json")
+if [ -z "$menu_rows" ]; then
   notify-send -a scratchpad -i window -t 2000 Scratchpad 'No scratchpad windows'
   exit 0
 fi
 
-if [ "${1:-}" = --show-all ]; then
-  commands=$(jq -r 'map("[con_id=\(.id)] scratchpad show") | join("; ")' <<<"$windows_json")
-  exec swaymsg -q "$commands"
-fi
-
-shortcut_count=$(jq '[.[] | select(.shortcut)] | length' <<<"$windows_json")
-normal_count=$((count - shortcut_count))
 items=()
 item_windows=()
-for ((index = 0; index < count; index++)); do
-  if [ "$index" -eq "$normal_count" ] && [ "$shortcut_count" -gt 0 ]; then
-    items+=("────────── PHÍM TẮT ──────────")
+entry_index=0
+while IFS=$'\t' read -r window_id label; do
+  if [[ "$window_id" == -1 ]]; then
+    items+=("$label")
     item_windows+=(-1)
+    continue
   fi
-  label=$(jq -r --argjson index "$index" '.[$index].label' <<<"$windows_json")
-  items+=("$((index + 1)). $label")
-  item_windows+=("$index")
-done
+  ((entry_index += 1))
+  items+=("$entry_index. $label")
+  item_windows+=("$window_id")
+done <<<"$menu_rows"
 rows=${#items[@]}
-[ "$rows" -le 10 ] || rows=10
-choice=$(printf '%s\n' "${items[@]}" |
-  menu_pick S "$rows" 0 'Type to filter · Enter to show · Esc to cancel' 720) || exit 0
+[ "$rows" -le 8 ] || rows=8
+choice=$(
+  for index in "${!items[@]}"; do
+    printf '%s\n' "${items[index]}"
+  done | menu_pick S "$rows" 0 'Type to filter · Enter · Esc'
+) || exit 0
 [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -lt "${#items[@]}" ] || exit 0
-window_index=${item_windows[$choice]}
-[[ "$window_index" =~ ^[0-9]+$ ]] || exit 0
-id=$(jq -r --argjson index "$window_index" '.[$index].id' <<<"$windows_json")
+id=${item_windows[$choice]}
 [[ "$id" =~ ^[0-9]+$ ]] || exit 1
 
 if response=$(swaymsg -r "[con_id=$id workspace=__focused__] focus"); then
