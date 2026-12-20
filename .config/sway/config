@@ -66,8 +66,8 @@ set $gd_xwayland class="(?i)^goldendict(-ng)?$" title="(?i)^(.* - )?GoldenDict-n
 for_window [$gd_wayland] floating enable, move scratchpad, scratchpad show, resize set width 50 ppt height 65 ppt, move position center, mark --add popup-goldendict
 for_window [$gd_xwayland] floating enable, move scratchpad, scratchpad show, resize set width 50 ppt height 65 ppt, move position center, mark --add popup-goldendict
 # Let Sway choose Zalo's floating size and position.
-for_window [app_id="(?i).*zalo.*"] fullscreen disable, floating enable
-for_window [class="(?i).*zalo.*"] fullscreen disable, floating enable
+# for_window [app_id="(?i).*zalo.*"] fullscreen disable, floating enable
+# for_window [class="(?i).*zalo.*"] fullscreen disable, floating enable
 # WireMix runs inside Foot; keep the audio mixer in a compact floating window.
 for_window [app_id="wiremix"] floating enable, resize set width 50 ppt height 60 ppt
 for_window [app_id="bluetui"] floating enable, resize set 750 px 500 px
@@ -168,9 +168,7 @@ bindsym $mod+9 workspace number 9
 bindsym $mod+Shift+9 move container to workspace number 9
 bindsym $mod+0 workspace number 10
 bindsym $mod+Shift+0 move container to workspace number 10
-# Cycle through workspaces; Shift moves the focused window.
-bindsym $mod+bracketleft workspace prev
-bindsym $mod+bracketright workspace next
+# Shift moves the focused window to the previous or next workspace.
 bindsym $mod+Shift+bracketleft move container to workspace prev
 bindsym $mod+Shift+bracketright move container to workspace next
 # Layout & Window State
@@ -207,8 +205,8 @@ bindsym $mod+Shift+b exec systemctl --user kill --signal=SIGUSR1 --kill-whom=mai
 # Mod+u opens daily utilities; Mod+p toggles Super Productivity.
 bindsym $mod+u exec ~/.local/bin/utilities
 bindsym $mod+c exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^superproductivity$"' 'class="(?i)^superproductivity$"' --mark popup-superproductivity -- super-productivity
-bindsym $mod+Shift+p exec ~/.local/bin/utilities --power
-bindsym $mod+Escape exec ~/.local/bin/lock-screen
+bindsym $mod+p exec ~/.local/bin/utilities --power
+bindsym $mod+Ctrl+l exec ~/.local/bin/lock-screen
 # Quick language tools: Mod+t translates Vietnamese to English; Shift reverses it;
 # Ctrl+t fixes English. Optional context prefixes: [phi], [sci], [lit], [cas].
 bindsym $mod+t exec ~/.local/bin/quick-lang vi-en

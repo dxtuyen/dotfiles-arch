@@ -67,3 +67,4 @@ cd "$HOME/dotfiles-arch"
 Âm thanh cuộc gọi cần PipeWire-Pulse hoặc PulseAudio; bộ desktop này đã cài
 `pipewire-pulse`. Xem thêm [README upstream](https://github.com/VN-Linux-Family/zalo-for-linux)
 và [các bản phát hành](https://github.com/VN-Linux-Family/zalo-for-linux/releases).
+
