@@ -17,9 +17,20 @@ ntf() {
   printf %s "$(notify-send -a quick-lang -p "$@")" > "$NTF_ID_FILE"
 }
 
-# Prefer the primary selection, then the clipboard.
-text="$(wl-paste -p 2>/dev/null || true)"
-[ -n "${text//[[:space:]]/}" ] || text="$(wl-paste 2>/dev/null || true)"
+# Prefer the primary selection, then the clipboard. Retry briefly because the
+# selection owner can take a moment to serve text after a drag ends.
+text=""
+for attempt in 1 2 3 4 5; do
+  text="$(wl-paste -p -n 2>/dev/null || true)"
+  [ -n "${text//[[:space:]]/}" ] || text="$(wl-paste -n 2>/dev/null || true)"
+  # Zathura may publish through X11 when it runs under XWayland.
+  if [ -z "${text//[[:space:]]/}" ] && command -v xclip >/dev/null 2>&1; then
+    text="$(timeout 0.3s xclip -selection clipboard -o 2>/dev/null || true)"
+    [ -n "${text//[[:space:]]/}" ] || text="$(timeout 0.3s xclip -selection primary -o 2>/dev/null || true)"
+  fi
+  [ -n "${text//[[:space:]]/}" ] && break
+  sleep 0.1
+done
 [ -n "${text//[[:space:]]/}" ] || {
   ntf "Quick Lang" "No text is selected or copied."
   exit 1

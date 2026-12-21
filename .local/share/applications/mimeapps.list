@@ -2,7 +2,7 @@
 
 [Default Applications]
 application/epub+zip=com.github.johnfactotum.Foliate.desktop
-application/pdf=sioyek.desktop
+application/pdf=org.pwmt.zathura.desktop
 application/vnd.amazon.mobi8-ebook=com.github.johnfactotum.Foliate.desktop
 application/vnd.comicbook+zip=com.github.johnfactotum.Foliate.desktop
 application/vnd.openxmlformats-officedocument.presentationml.presentation=libreoffice-impress.desktop

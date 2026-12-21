@@ -74,8 +74,8 @@ for_window [app_id="bluetui"] floating enable, resize set 750 px 500 px
 for_window [app_id="impala"] floating enable, resize set width 60 ppt height 65 ppt
 for_window [title="htop"] floating enable, resize set width 50 ppt height 70 ppt
 
-# Sioyek: new windows open on the focused workspace.
-for_window [app_id="(?i)^sioyek$"] move container to workspace current
+# Zathura: new windows open on the focused workspace.
+for_window [app_id="(?i)^org\.pwmt\.zathura$"] move container to workspace current
 
 # Open Foliate on the currently focused workspace.
 for_window [app_id="(?i)^com\.github\.johnfactotum\.foliate$"] move container to workspace current
@@ -204,14 +204,13 @@ mode "resize" {
 bindsym $mod+Shift+b exec systemctl --user kill --signal=SIGUSR1 --kill-whom=main waybar.service
 # Mod+u opens daily utilities; Mod+p toggles Super Productivity.
 bindsym $mod+u exec ~/.local/bin/utilities
-bindsym $mod+c exec ~/.local/bin/scratchpad-toggle 'app_id="(?i)^superproductivity$"' 'class="(?i)^superproductivity$"' --mark popup-superproductivity -- super-productivity
 bindsym $mod+p exec ~/.local/bin/utilities --power
 bindsym $mod+Ctrl+l exec ~/.local/bin/lock-screen
 # Quick language tools: Mod+t translates Vietnamese to English; Shift reverses it;
 # Ctrl+t fixes English. Optional context prefixes: [phi], [sci], [lit], [cas].
-bindsym $mod+t exec ~/.local/bin/quick-lang vi-en
-bindsym $mod+Shift+t exec ~/.local/bin/quick-lang en-vi
-bindsym $mod+Ctrl+t exec ~/.local/bin/quick-lang fix
+bindsym --to-code --no-repeat $mod+t exec ~/.local/bin/quick-lang vi-en
+bindsym --to-code --no-repeat $mod+Shift+t exec ~/.local/bin/quick-lang en-vi
+bindsym --to-code --no-repeat $mod+Ctrl+t exec ~/.local/bin/quick-lang fix
 bindsym $mod+Mod1+t exec ~/.local/bin/toggle-touchpad
 bindsym $mod+Print exec ~/.local/bin/screenshot-menu
 bindsym --no-repeat Print exec ~/.local/bin/screenshot selection-clipboard

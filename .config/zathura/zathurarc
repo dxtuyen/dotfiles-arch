@@ -1,0 +1,14 @@
+set selection-clipboard clipboard
+
+# Gruvbox Material: softer page and interface colors.
+set default-bg "#282828"
+set default-fg "#d4be98"
+set statusbar-bg "#32302f"
+set statusbar-fg "#d4be98"
+
+# Recolor bright PDF pages into a low-glare dark palette.
+set recolor false
+set recolor-darkcolor "#d4be98"
+set recolor-lightcolor "#32302f"
+set recolor-keephue true
+set recolor-adjust-lightness true

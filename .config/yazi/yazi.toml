@@ -18,8 +18,8 @@ reveal = [
 browser = [
   { run = 'brave %s', desc = "Brave", for = "linux", orphan = true },
 ]
-sioyek = [
-  { run = 'sioyek %s', desc = "Sioyek", for = "linux", orphan = true },
+zathura = [
+  { run = 'zathura %s', desc = "Zathura", for = "linux", orphan = true },
 ]
 calc = [
   { run = 'libreoffice --calc %s', desc = "LibreOffice Calc", for = "linux", orphan = true },
@@ -31,5 +31,5 @@ calc = [
 prepend_rules = [
   { url = "*.{html,htm,xhtml}", use = [ "open", "browser", "edit" ] },
   { url = "*.csv", use = [ "open", "calc", "edit" ] },
-  { url = "*.pdf", use = [ "open", "sioyek", "browser" ] },
+  { url = "*.pdf", use = [ "open", "zathura", "browser" ] },
 ]

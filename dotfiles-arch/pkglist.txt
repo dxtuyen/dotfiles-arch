@@ -100,7 +100,6 @@ sof-firmware
 sound-theme-freedesktop
 starship
 sudo
-super-productivity
 sway
 swaybg
 swayidle
@@ -130,9 +129,12 @@ xdg-desktop-portal-wlr
 xdg-terminal-exec
 xdg-user-dirs
 xdg-utils
+xclip
 xorg-xwayland
 yazi
 yt-dlp
 zip
 zoxide
 zram-generator
+zathura
+zathura-pdf-mupdf

@@ -3,8 +3,6 @@
 # The AUR AppImage recipe is outdated; keep the current native GoldenDict package.
 goldendict-ng
 fcitx5-lotus-bin
-# The stable AppImage is older than the current development package.
-sioyek-git
 swayview-bin
 # Upstream release assets, checksummed by the AUR recipe; avoids python-clickgen.
 bibata-cursor-theme-bin
