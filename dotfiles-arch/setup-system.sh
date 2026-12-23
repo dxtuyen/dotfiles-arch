@@ -45,7 +45,13 @@ case "$stage" in
     copy_file system/etc/plymouth/plymouthd.conf etc/plymouth/plymouthd.conf
     copy_file share/plymouth/gruvbox-material/gruvbox-material.plymouth usr/share/plymouth/themes/gruvbox-material/gruvbox-material.plymouth
     mkinitcpio -P
-    usermod -aG wheel,libvirt,kvm "$user"
+    user_groups=wheel
+    for group in libvirt kvm; do
+      if getent group "$group" >/dev/null; then
+        user_groups+=",$group"
+      fi
+    done
+    usermod -aG "$user_groups" "$user"
     systemctl daemon-reload
     systemctl enable iwd systemd-networkd systemd-resolved systemd-timesyncd bluetooth power-profiles-daemon upower keyd earlyoom fstrim.timer nftables greetd
     systemctl enable "fcitx5-lotus-server@$user.service"

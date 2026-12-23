@@ -65,9 +65,6 @@ set $gd_wayland app_id="^io[.]github[.]xiaoyifang[.]goldendict_ng$" title="(?i)^
 set $gd_xwayland class="(?i)^goldendict(-ng)?$" title="(?i)^(.* - )?GoldenDict-ng$"
 for_window [$gd_wayland] floating enable, move scratchpad, scratchpad show, resize set width 50 ppt height 65 ppt, move position center, mark --add popup-goldendict
 for_window [$gd_xwayland] floating enable, move scratchpad, scratchpad show, resize set width 50 ppt height 65 ppt, move position center, mark --add popup-goldendict
-# Let Sway choose Zalo's floating size and position.
-# for_window [app_id="(?i).*zalo.*"] fullscreen disable, floating enable
-# for_window [class="(?i).*zalo.*"] fullscreen disable, floating enable
 # WireMix runs inside Foot; keep the audio mixer in a compact floating window.
 for_window [app_id="wiremix"] floating enable, resize set width 50 ppt height 60 ppt
 for_window [app_id="bluetui"] floating enable, resize set 750 px 500 px
