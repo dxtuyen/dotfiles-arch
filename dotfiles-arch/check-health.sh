@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 
-commands=(sway swaylock swayidle foot waybar mako tofi jq wpctl fcitx5)
+commands=(sway swaylock swayidle foot waybar mako tofi jq wpctl fcitx5 nmcli nmtui)
 failed=0
 
 for command in "${commands[@]}"; do

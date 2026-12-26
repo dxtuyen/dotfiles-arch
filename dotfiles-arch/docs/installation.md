@@ -90,7 +90,7 @@ findmnt /mnt/boot
 
 ```bash
 pacstrap -K /mnt base linux linux-firmware intel-ucode \
-  mkinitcpio plymouth sudo iwd impala git openssh python nano man-db man-pages
+  mkinitcpio plymouth sudo networkmanager git openssh python nano man-db man-pages
 genfstab -U /mnt >> /mnt/etc/fstab
 cat /mnt/etc/fstab
 arch-chroot /mnt
@@ -184,54 +184,34 @@ dành cho laptop tham chiếu. Bỏ tham số này nếu firmware dùng chế đ
 
 ## 6. Boot Arch lần đầu
 
-Trong chroot, cấu hình Wi-Fi có DHCP và DNS ngay từ lần boot đầu:
+Trong chroot, bật NetworkManager để có mạng sau lần boot đầu:
 
 ```bash
-mkdir -p /etc/iwd
-cat > /etc/iwd/main.conf <<'EOF'
-[General]
-EnableNetworkConfiguration=false
-EOF
-mkdir -p /etc/systemd/network
-cat > /etc/systemd/network/20-wifi.network <<'EOF'
-[Match]
-Type=wlan
-WLANInterfaceType=station
-
-[Network]
-DHCP=yes
-IPv6AcceptRA=yes
-
-[DHCPv4]
-UseRoutes=yes
-UseGateway=yes
-UseDNS=yes
-EOF
-systemctl enable iwd.service systemd-networkd.service systemd-resolved.service systemd-timesyncd.service
+systemctl enable NetworkManager.service systemd-resolved.service systemd-timesyncd.service
+ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 exit
 ```
 
-Trở lại shell của USB, đặt resolver cho hệ mới rồi tháo phân vùng.
+Trở lại shell của USB, tháo phân vùng.
 
 ```bash
-ln -sfn /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
 umount -R /mnt
 reboot
 ```
 
 Rút USB khi reboot. Chọn Arch, đăng nhập TTY bằng **doxuantuyen**, không phải
-root. Mở Impala để chọn mạng và nhập mật khẩu; `--ascii` phù hợp console trước
-khi cài Nerd Font:
+root. Dùng `nmcli` để kết nối lần đầu:
 
 ```bash
-impala --ascii
+nmcli device wifi list
+nmcli --ask device wifi connect "TEN_WIFI"
 ping -c 3 archlinux.org
 sudo -v
 ```
 
-iwd lưu mạng ở `/var/lib/iwd`. Nếu kết nối được Wi-Fi nhưng chưa có Internet,
-kiểm tra route bằng `ip -4 route show default` và DNS bằng
-`resolvectl query archlinux.org`. Xem [chẩn đoán Wi-Fi](wifi.md).
+NetworkManager lưu profile kết nối. Nếu kết nối được Wi-Fi nhưng chưa có
+Internet, kiểm tra route bằng `ip -4 route show default` và DNS bằng
+`getent ahosts archlinux.org`. Xem [chẩn đoán Wi-Fi](wifi.md).
 
 ## 7. Clone dotfiles bare
 
@@ -299,7 +279,7 @@ thành công, áp policy nắp máy, pin và sạc. PC bỏ qua lệnh này.
 sudo ./setup-system.sh laptop
 ```
 
-Kiểm tra `systemctl is-enabled greetd iwd systemd-networkd systemd-resolved`
+Kiểm tra `systemctl is-enabled greetd NetworkManager systemd-resolved`
 rồi chạy `sudo reboot` để khởi động desktop.
 
 ## 10. Kiểm tra sau khi đăng nhập
@@ -310,7 +290,7 @@ rồi chạy `sudo reboot` để khởi động desktop.
 ~/dotfiles-arch/check-health.sh
 systemctl --user is-active sway-session.target waybar.service fcitx5.service
 wpctl status
-resolvectl query archlinux.org
+getent ahosts archlinux.org
 ```
 
 Kiểm tra thấy loa và micro, gõ được tiếng Việt và kết nối lại Wi-Fi sau reboot.

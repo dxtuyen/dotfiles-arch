@@ -38,13 +38,11 @@ grim
 gvfs
 htop
 hyphen-en
-impala
 imv
 informant
 inotify-tools
 intel-media-driver
 intel-ucode
-iwd
 jq
 keyd
 lazygit
@@ -63,6 +61,7 @@ man-pages
 mariadb-clients
 mesa
 mpv
+networkmanager
 nano
 ncdu
 neovim

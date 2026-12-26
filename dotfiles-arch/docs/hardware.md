@@ -5,7 +5,7 @@
 | Thành phần | Điều cần chọn |
 | --- | --- |
 | CPU và GPU | Chọn microcode theo CPU. Điều chỉnh gói video trong `pkglist.txt` và module GPU của initramfs theo card thực tế. Ví dụ `i915` dành cho laptop Intel tham chiếu. |
-| Mạng | File `20-wifi.network` chỉ khớp Wi-Fi station. Với PC dùng Ethernet, tạo file `.network` khớp card có dây và bật DHCP trước lần boot đầu. |
+| Mạng | NetworkManager quản lý Wi-Fi/Ethernet; `systemd-resolved` xử lý DNS. Không cần file `.network` riêng cho PC dùng Ethernet. |
 | Ngủ và pin | PC chỉ cần stage `system`. Laptop muốn áp ngưỡng sạc, xử lý nắp và pin yếu thì thử hibernate và khôi phục phiên thành công trước khi chạy stage `laptop`. |
 
 Stage laptop chép policy vào hệ thống và enable `battery-threshold.service` cho lần boot sau. Phân vùng swap và cấu hình resume thuộc các bước cài Arch. Cài lại stage chung trên máy có policy laptop sẽ giữ các file policy đã cài.
@@ -23,8 +23,7 @@ rồi chọn lại các phần phụ thuộc máy trước khi chạy script:
 2. Trong boot entry, dùng UUID root và swap của PC. Đổi hoặc bỏ `i915` trong
    `MODULES` theo GPU; chỉ giữ `resume=UUID=...` nếu đã cấu hình swap để hibernate.
    Bỏ `mem_sleep_default=deep` nếu máy không cần tham số đó.
-3. Chọn cấu hình mạng: `20-wifi.network` hiện tại dành cho Wi-Fi. Với Ethernet,
-   tạo file `.network` khớp card có dây và xác nhận DHCP hoạt động.
+3. NetworkManager tự nhận Wi-Fi và Ethernet; xác nhận kết nối sau lần boot đầu.
 4. Chạy `sudo ./setup-system.sh system "$USER"`. Bỏ qua stage `laptop`; chỉ cài
    `packages/optional.txt` nếu PC cần máy ảo.
 5. Sau khi đăng nhập Sway, chỉnh output/scaling trong cấu hình Sway nếu cần.

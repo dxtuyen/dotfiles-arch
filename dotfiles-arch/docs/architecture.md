@@ -29,7 +29,8 @@ xử lý riêng bằng công cụ upstream; repo không viết package resolver.
 
 File trong `system/` không được bare Git tự chép vào `/etc`. `setup-system.sh`
 là bước root riêng, chép file và enable dịch vụ theo stage `system` hoặc
-`laptop`. Đọc script và file đích trước khi chạy.
+`laptop`. Stage `system` dùng NetworkManager cho Wi-Fi/Ethernet và
+`systemd-resolved` cho DNS. Đọc script và file đích trước khi chạy.
 
 Không có `tools/`, test harness, manifest, transaction backup hay restore. Git
 giữ lịch sử các file đã track; dữ liệu ứng dụng ngoài repo cần sao lưu riêng.

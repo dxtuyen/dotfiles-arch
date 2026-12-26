@@ -1,27 +1,48 @@
-# Wi-Fi sau khi cài Arch
+# Wi-Fi và mạng
 
-iwd lưu profile và kết nối Wi-Fi. systemd-networkd cấp IP, route và DNS qua DHCP cho card ở chế độ station. systemd-resolved phân giải tên. Cấu hình nguồn nằm ở [main.conf](../system/etc/iwd/main.conf) và [20-wifi.network](../system/etc/systemd/network/20-wifi.network).
+NetworkManager quản lý Wi-Fi, Ethernet, DHCP và route. NetworkManager nhận DNS
+theo từng kết nối rồi chuyển cho `systemd-resolved`; resolved xử lý truy vấn và
+cache DNS. `nmtui` là giao diện terminal đi kèm NetworkManager để xem và kết nối
+mạng. Cài đặt cần gói `networkmanager` từ kho Arch; `systemd-resolved` có trong
+gói `systemd`.
 
-## Kiểm tra kết nối
+## Kết nối Wi-Fi
 
-Chạy `iwctl device list` để tìm tên card, rồi thay `wlan0` trong các lệnh bên dưới.
+Chạy `nmtui`, chọn mạng rồi nhấn Enter. Dùng `nmcli` để xem trạng thái hoặc xử
+lý khi giao diện TUI không mở được:
 
 ```bash
-iwctl station wlan0 show
-networkctl status wlan0
+nmcli device status
+nmcli connection show --active
 ip -4 route show default
-resolvectl status wlan0
-resolvectl query archlinux.org
+nmcli device show
+resolvectl status
+getent ahosts archlinux.org
 ```
 
-Kiểm tra lần lượt tên mạng đã kết nối, file `20-wifi.network` đang áp dụng, default route của DHCP và kết quả truy vấn DNS. Dùng `journalctl -b -u iwd -u systemd-networkd -u systemd-resolved` để đối chiếu thời điểm mất kết nối.
+Xem log bằng `journalctl -b -u NetworkManager -u systemd-resolved`. NetworkManager
+lưu profile kết nối và tự kết nối lại khi mạng đã lưu khả dụng.
 
-## Áp dụng trên máy đang dùng
+## Chuyển từ iwd và systemd-networkd
 
-Stage `system` enable các dịch vụ cho boot sau. Khi chuyển từ trình quản lý mạng khác, thao tác tại console, chuẩn bị profile iwd và dừng trình quản lý cũ trước khi áp dụng cấu hình. Sau khi reboot, kiểm tra `/etc/resolv.conf` trỏ tới `/run/systemd/resolve/stub-resolv.conf`. Các bước cài đầy đủ ở [hướng dẫn từ USB](installation.md).
+Đảm bảo gói `networkmanager` đã cài. Thực hiện tại console hoặc giữ
+một phiên terminal còn truy cập được, vì đổi dịch vụ quản lý có thể ngắt mạng
+trong chốc lát:
 
-Profile chứa thông tin đăng nhập ở `/var/lib/iwd`. Có thể nhập lại mật khẩu trên máy mới. Nếu phục hồi từ backup, chép khi iwd đang dừng và giữ quyền sở hữu cùng quyền truy cập gốc.
+```bash
+sudo install -D -m 644 "$HOME/dotfiles-arch/system/etc/NetworkManager/conf.d/20-systemd-resolved.conf" /etc/NetworkManager/conf.d/20-systemd-resolved.conf
+sudo systemctl disable --now iwd.service systemd-networkd.service
+sudo systemctl enable --now systemd-resolved.service
+sudo ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+sudo systemctl enable --now NetworkManager.service
+sudo systemctl restart NetworkManager.service
+sudo rm -f /etc/iwd/main.conf /etc/systemd/network/20-wifi.network
+```
 
-## Ca thiếu default route trước đây
+Sau đó kết nối bằng `nmtui` hoặc `nmcli device wifi`. Nhập lại mật khẩu vì
+profile iwd cũ không tự chuyển thành profile NetworkManager. Khi đã xác nhận
+mạng và DNS chạy, gỡ các gói không dùng nữa:
 
-Trước khi chuyển DHCP sang networkd, máy từng nhận IP và DNS nhưng thiếu default route. ELL 0.83 chỉ đọc DHCP Router option dài 4 byte. Đây là một nguyên nhân có thể giải thích triệu chứng. Lần đó chưa thu DHCP ACK của mạng trường để xác nhận. [Mã xử lý lease của ELL 0.83](https://kernel.googlesource.com/pub/scm/libs/ell/ell/+/refs/tags/0.83/ell/dhcp-lease.c).
+```bash
+sudo pacman -Rns impala iwd
+```

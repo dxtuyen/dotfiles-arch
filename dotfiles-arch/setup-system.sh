@@ -21,7 +21,7 @@ case "$stage" in
       echo "Usage: sudo $0 system USER | laptop" >&2
       exit 2
     fi
-    for unit in NetworkManager.service wpa_supplicant.service dhcpcd.service connman.service; do
+    for unit in iwd.service systemd-networkd.service dhcpcd.service connman.service; do
       if systemctl is-active --quiet "$unit" || systemctl is-enabled --quiet "$unit"; then
         echo "Disable or remove the competing network manager first: $unit" >&2
         exit 1
@@ -29,10 +29,9 @@ case "$stage" in
     done
     copy_file system/etc/bluetooth/main.conf etc/bluetooth/main.conf
     copy_file system/etc/default/earlyoom etc/default/earlyoom
+    copy_file system/etc/NetworkManager/conf.d/20-systemd-resolved.conf etc/NetworkManager/conf.d/20-systemd-resolved.conf
     copy_file system/etc/greetd/config.toml etc/greetd/config.toml
     copy_file system/etc/greetd/vtrgb etc/greetd/vtrgb
-    copy_file system/etc/iwd/main.conf etc/iwd/main.conf
-    copy_file system/etc/systemd/network/20-wifi.network etc/systemd/network/20-wifi.network
     copy_file system/etc/keyd/default.conf etc/keyd/default.conf
     copy_file system/etc/modules-load.d/uinput.conf etc/modules-load.d/uinput.conf
     copy_file system/etc/nftables.conf etc/nftables.conf
@@ -44,6 +43,7 @@ case "$stage" in
     copy_file system/etc/systemd/system/greetd.service.d/10-console.conf etc/systemd/system/greetd.service.d/10-console.conf
     copy_file system/etc/plymouth/plymouthd.conf etc/plymouth/plymouthd.conf
     copy_file share/plymouth/gruvbox-material/gruvbox-material.plymouth usr/share/plymouth/themes/gruvbox-material/gruvbox-material.plymouth
+    ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
     mkinitcpio -P
     user_groups=wheel
     for group in libvirt kvm; do
@@ -53,7 +53,7 @@ case "$stage" in
     done
     usermod -aG "$user_groups" "$user"
     systemctl daemon-reload
-    systemctl enable iwd systemd-networkd systemd-resolved systemd-timesyncd bluetooth power-profiles-daemon upower keyd earlyoom fstrim.timer nftables greetd
+    systemctl enable NetworkManager systemd-resolved systemd-timesyncd bluetooth power-profiles-daemon upower keyd earlyoom fstrim.timer nftables greetd
     systemctl enable "fcitx5-lotus-server@$user.service"
     ;;
   laptop)

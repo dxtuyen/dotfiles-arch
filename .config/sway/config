@@ -66,7 +66,7 @@ for_window [$gd_xwayland] floating enable, move scratchpad, scratchpad show, res
 # WireMix runs inside Foot; keep the audio mixer in a compact floating window.
 for_window [app_id="wiremix"] floating enable, resize set width 50 ppt height 60 ppt
 for_window [app_id="bluetui"] floating enable, resize set 750 px 500 px
-for_window [app_id="impala"] floating enable, resize set width 60 ppt height 65 ppt
+for_window [app_id="networkmanager"] floating enable, resize set width 40 ppt height 65 ppt, move position center
 for_window [title="htop"] floating enable, resize set width 50 ppt height 70 ppt
 
 # Zathura: new windows open on the focused workspace.
