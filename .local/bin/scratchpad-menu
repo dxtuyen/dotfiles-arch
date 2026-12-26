@@ -11,12 +11,12 @@ fi
 jq_filter='
   def scratchpads:
     if (.scratchpad_state? // "none") != "none" then
-      {id: .id, shortcut: (
+      {id: .id, shortcut: ([.. | objects | select(
         ((.app_id // "") | test("scratchpad-terminal|obsidian|superproductivity|io[.]github[.]xiaoyifang[.]goldendict_ng"; "i")) or
         ((.window_properties.class // "") | test("(?i)^(md[.]obsidian[.]obsidian|obsidian|superproductivity|goldendict(-ng)?)$")) or
         ((.marks // []) | any(. == "popup-terminal" or . == "popup-obsidian" or
                               . == "popup-superproductivity" or . == "popup-goldendict"))
-      ), label: (
+      )] | length > 0), label: (
         [.. | objects | select(.pid? != null) |
           ((if .app_id == "scratchpad-terminal" then "T · " else "" end) +
            (.name // "Untitled"))] | unique | join(" | ") |
