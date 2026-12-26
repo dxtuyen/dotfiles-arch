@@ -33,9 +33,7 @@ gaps outer 3
 gaps bottom 0
 default_border pixel 2
 default_floating_border pixel 2
-# Give tabbed/stacking titles room without adding titlebars to tiled windows.
-font pango:JetBrains Mono 10
-titlebar_padding 10 5
+font pango:monospace 10
 title_align left
 # $mod + left/right mouse button = move/resize floating windows.
 floating_modifier $mod normal
