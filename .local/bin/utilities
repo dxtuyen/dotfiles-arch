@@ -67,7 +67,7 @@ case "${1:-}" in
         menu_item 'Exit Sway' ''
         menu_item Reboot ''
         menu_item 'Power off' ''
-      } | menu_pick Control 12 0 'Type to filter · Enter · Esc' "$state_home/tofi-control-history"
+      } | menu_pick Control 8 0 'Type to filter · ↓/PgDn for more · Enter · Esc' "$state_home/tofi-control-history"
     ) || exit 0
     case "$choice" in
       0) exec "$HOME/.local/bin/wlsunset-menu" ;;
