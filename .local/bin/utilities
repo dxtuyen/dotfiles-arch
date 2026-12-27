@@ -52,19 +52,41 @@ case "${1:-}" in
     fi
     ;;
   *)
+    state_home=${XDG_STATE_HOME:-"$HOME/.local/state"}
     choice=$(
       {
         menu_item Display ''
+        menu_item Audio ''
         menu_item Wi-Fi ''
         menu_item Bluetooth ''
-        menu_item Audio ''
-      } | menu_pick Utilities 4
+        menu_item Touchpad ''
+        menu_item Lock ''
+        menu_item Suspend ''
+        menu_item Hibernate ''
+        menu_item 'Power Profile' ''
+        menu_item 'Exit Sway' ''
+        menu_item Reboot ''
+        menu_item 'Power off' ''
+      } | menu_pick Control 12 0 'Type to filter · Enter · Esc' "$state_home/tofi-control-history"
     ) || exit 0
     case "$choice" in
       0) exec "$HOME/.local/bin/wlsunset-menu" ;;
-      1) exec "$HOME/.local/bin/wifi-menu" ;;
-      2) exec foot --app-id=bluetui -T Bluetooth bluetui ;;
-      3) exec foot --app-id=wiremix -T Audio wiremix ;;
+      1) exec foot --app-id=wiremix -T Audio wiremix ;;
+      2) exec "$HOME/.local/bin/wifi-menu" ;;
+      3) exec foot --app-id=bluetui -T Bluetooth bluetui ;;
+      4) exec "$HOME/.local/bin/toggle-touchpad" ;;
+      5) exec "$HOME/.local/bin/lock-screen" ;;
+      6)
+        if [ -f /etc/systemd/sleep.conf.d/10-laptop.conf ]; then
+          exec systemctl suspend-then-hibernate
+        fi
+        exec systemctl suspend
+        ;;
+      7) exec systemctl hibernate ;;
+      8) exec "$0" --power-profile ;;
+      9) exec swaymsg exit ;;
+      10) exec systemctl reboot ;;
+      11) exec systemctl poweroff ;;
     esac
     ;;
 esac

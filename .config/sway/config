@@ -105,7 +105,7 @@ bindsym --no-repeat $mod+g exec ~/.local/bin/scratchpad-toggle '$gd_wayland' '$g
 bindsym --no-repeat $mod+d exec $menu
 # Return to the workspace just left; repeat to toggle between the two.
 bindsym --no-repeat Mod1+Tab workspace back_and_forth
-# Mod+u opens utilities; Mod+p toggles Super Productivity; Mod+Shift+p opens power actions.
+# Mod+u opens the control menu for utilities and power actions.
 # Toggle Sway's native scratchpad; Shift+Mod+- sends the focused window there.
 bindsym $mod+minus scratchpad show
 bindsym $mod+Shift+minus move scratchpad
@@ -197,16 +197,14 @@ mode "resize" {
 # Custom Utilities & Screenshot
 # Toggle Waybar visibility (SIGUSR1 toggles it by default).
 bindsym $mod+Shift+b exec systemctl --user kill --signal=SIGUSR1 --kill-whom=main waybar.service
-# Mod+u opens daily utilities; Mod+p toggles Super Productivity.
+# Mod+u opens the usage-ranked control menu for utilities and power actions.
 bindsym $mod+u exec ~/.local/bin/utilities
-bindsym $mod+p exec ~/.local/bin/utilities --power
-bindsym $mod+Ctrl+l exec ~/.local/bin/lock-screen
+bindsym $mod+Escape exec ~/.local/bin/lock-screen
 # Quick language tools: Mod+t translates Vietnamese to English; Shift reverses it;
 # Ctrl+t fixes English. Optional context prefixes: [phi], [sci], [lit], [cas].
 bindsym --to-code --no-repeat $mod+t exec ~/.local/bin/quick-lang vi-en
 bindsym --to-code --no-repeat $mod+Shift+t exec ~/.local/bin/quick-lang en-vi
 bindsym --to-code --no-repeat $mod+Ctrl+t exec ~/.local/bin/quick-lang fix
-bindsym $mod+Mod1+t exec ~/.local/bin/toggle-touchpad
 bindsym $mod+Print exec ~/.local/bin/screenshot-menu
 bindsym --no-repeat Print exec ~/.local/bin/screenshot selection-clipboard
 bindsym --no-repeat Mod1+Print exec ~/.local/bin/screenshot fullscreen-clipboard
