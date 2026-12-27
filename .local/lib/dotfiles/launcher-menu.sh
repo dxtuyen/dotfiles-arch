@@ -17,14 +17,14 @@ menu_pick() {
     choice=$(
       printf '%s\n' "${items[@]:selected}" "${items[@]:0:selected}" |
         tofi --history=true --history-file="$history_file" --require-match=true \
-          --num-results="$2" --height="$((56 + 32 * $2))" \
+          --num-results="$2" \
           --prompt-text="$1 ❯ " --placeholder-text="$detail"
     ) || return 1
   else
     choice=$(
       printf '%s\n' "${items[@]:selected}" "${items[@]:0:selected}" |
         tofi --history=false --require-match=true \
-          --num-results="$2" --height="$((56 + 32 * $2))" \
+          --num-results="$2" \
           --prompt-text="$1 ❯ " --placeholder-text="$detail"
     ) || return 1
   fi
@@ -43,7 +43,7 @@ menu_input() {
   # Keep the trailing newline: Enter prints one even for empty input, while
   # cancellation exits unsuccessfully.
   input=$(
-    tofi --history=false --require-match=false --num-results=0 --height=110 \
+    tofi --history=false --require-match=false --num-results=0 \
       --prompt-text="$1 ❯ " --placeholder-text="$3 · $2" < /dev/null && printf '.'
   ) || return 1
   [[ "$input" == *$'\n.' ]] || return 1

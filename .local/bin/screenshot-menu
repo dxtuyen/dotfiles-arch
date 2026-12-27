@@ -10,7 +10,7 @@ choice=$(
     menu_item 'Selection → File' ''
     menu_item 'Screen → File' ''
   } | menu_pick Screenshot 4 0 \
-    $'Print / Alt+Print: clipboard\nShift+Print / Ctrl+Print: file'
+    'Enter: choose · Esc: close'
 ) || exit 0
 
 case "$choice" in
