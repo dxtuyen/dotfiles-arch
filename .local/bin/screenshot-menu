@@ -5,12 +5,11 @@ source "$HOME/.local/lib/dotfiles/launcher-menu.sh"
 
 choice=$(
   {
-    menu_item 'Selection → Clipboard' ''
+    menu_item 'Select → Clipboard' ''
     menu_item 'Screen → Clipboard' ''
-    menu_item 'Selection → File' ''
+    menu_item 'Select → File' ''
     menu_item 'Screen → File' ''
-  } | menu_pick Screenshot 4 0 \
-    'Enter: choose · Esc: close'
+  } | menu_pick Capture 4 0 'Enter · Esc'
 ) || exit 0
 
 case "$choice" in
