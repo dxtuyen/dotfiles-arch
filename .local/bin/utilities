@@ -5,6 +5,7 @@ source "$HOME/.local/lib/dotfiles/launcher-menu.sh"
 
 case "${1:-}" in
   --power)
+    state_home=${XDG_STATE_HOME:-"$HOME/.local/state"}
     choice=$(
       {
         menu_item Lock ''
@@ -14,7 +15,7 @@ case "${1:-}" in
         menu_item 'Exit Sway' ''
         menu_item Reboot ''
         menu_item 'Power off' ''
-      } | menu_pick Power 7
+      } | menu_pick Power 7 0 'Search · ↓/PgDn · Enter · Esc' "$state_home/tofi-power-history"
     ) || exit 0
     case "$choice" in
       0) exec "$HOME/.local/bin/lock-screen" ;;
@@ -60,14 +61,7 @@ case "${1:-}" in
         menu_item Wi-Fi ''
         menu_item Bluetooth ''
         menu_item Touchpad ''
-        menu_item Lock ''
-        menu_item Suspend ''
-        menu_item Hibernate ''
-        menu_item 'Power Profile' ''
-        menu_item 'Exit Sway' ''
-        menu_item Reboot ''
-        menu_item 'Power off' ''
-      } | menu_pick Control 5 0 'Search · ↓/PgDn · Enter · Esc' "$state_home/tofi-control-history"
+      } | menu_pick Utilities 5 0 'Search · ↓/PgDn · Enter · Esc' "$state_home/tofi-utilities-history"
     ) || exit 0
     case "$choice" in
       0) exec "$HOME/.local/bin/wlsunset-menu" ;;
@@ -75,18 +69,6 @@ case "${1:-}" in
       2) exec "$HOME/.local/bin/wifi-menu" ;;
       3) exec foot --app-id=bluetui -T Bluetooth bluetui ;;
       4) exec "$HOME/.local/bin/toggle-touchpad" ;;
-      5) exec "$HOME/.local/bin/lock-screen" ;;
-      6)
-        if [ -f /etc/systemd/sleep.conf.d/10-laptop.conf ]; then
-          exec systemctl suspend-then-hibernate
-        fi
-        exec systemctl suspend
-        ;;
-      7) exec systemctl hibernate ;;
-      8) exec "$0" --power-profile ;;
-      9) exec swaymsg exit ;;
-      10) exec systemctl reboot ;;
-      11) exec systemctl poweroff ;;
     esac
     ;;
 esac
