@@ -1,95 +1,95 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# shellcheck source=../lib/launcher-menu.sh
-source "$HOME/.local/lib/dotfiles/launcher-menu.sh"
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --show-all ]; }; then
+if [[ "$#" -gt 1 || ( "$#" -eq 1 && "$1" != --show-all ) ]]; then
   echo 'Usage: scratchpad-menu [--show-all]' >&2
   exit 2
 fi
 
 jq_filter='
+  def popup_mark:
+    ([.. | objects | .marks[]? | select(startswith("popup-"))] | first) // "";
+  def window_label:
+    [.. | objects | select(.pid? != null) |
+      ((if .app_id == "scratchpad-terminal" then "T · " else "" end) + (.name // "Untitled"))]
+    | unique | join(" | ") | gsub("[[:cntrl:]]"; " ") |
+      if . == "" then "Scratchpad window" else . end;
   def scratchpads:
     if (.scratchpad_state? // "none") != "none" then
-      {id: .id, shortcut: ([.. | objects | select(
-        ((.app_id // "") | test("scratchpad-terminal|obsidian|superproductivity|io[.]github[.]xiaoyifang[.]goldendict_ng"; "i")) or
-        ((.window_properties.class // "") | test("(?i)^(md[.]obsidian[.]obsidian|obsidian|superproductivity|goldendict(-ng)?)$")) or
-        ((.marks // []) | any(. == "popup-terminal" or . == "popup-obsidian" or
-                              . == "popup-superproductivity" or . == "popup-goldendict"))
-      )] | length > 0), label: (
-        [.. | objects | select(.pid? != null) |
-          ((if .app_id == "scratchpad-terminal" then "T · " else "" end) +
-           (.name // "Untitled"))] | unique | join(" | ") |
-        gsub("[[:cntrl:]]"; " ") |
-        if . == "" then "Scratchpad window" else . end
-      )}
+      {id: .id, mark: popup_mark, label: window_label}
     else
       (.nodes[]?, .floating_nodes[]?) | scratchpads
     end;
-  def is_shortcut:
-    .shortcut;
   [.. | objects | select(.type? == "workspace" and .name? == "__i3_scratch") | scratchpads]
-  | (map(select(is_shortcut | not)) | reverse) + map(select(is_shortcut))
-' 
+'
 tree_json=$(swaymsg -r -t get_tree)
+entries=$(jq -c "$jq_filter" <<<"$tree_json")
 
-if [ "${1:-}" = --show-all ]; then
-  commands=$(jq -r "$jq_filter | map(\"[con_id=\\(.id)] scratchpad show\") | join(\"; \")" <<<"$tree_json")
-  if [ -z "$commands" ]; then
+if [[ "${1:-}" == --show-all ]]; then
+  commands=$(jq -r '
+    map(
+      (if .mark != "" then "[con_mark=\"^" + .mark + "$\"]" else "[con_id=\(.id)]" end)
+      + " move container to workspace current, focus"
+    ) | join("; ")
+  ' <<<"$entries")
+  if [[ -z "$commands" ]]; then
     notify-send -a scratchpad -i window -t 2000 Scratchpad 'No scratchpad windows'
     exit 0
   fi
   exec swaymsg -q "$commands"
 fi
 
-menu_rows=$(jq -r "$jq_filter
-  | (map(select(.shortcut | not)) | reverse) as \$normal
-  | map(select(.shortcut)) as \$shortcuts
-  | (\$normal + \$shortcuts) as \$windows
-  | (\$normal | length) as \$normal_count
-  | range(0; (\$windows | length)) as \$i
-  | if \$i == \$normal_count and (\$shortcuts | length) > 0 then
-      \"-1\\t────────── PHÍM TẮT ──────────\\n\\(\$windows[\$i].id)\\t\\(\$windows[\$i].label)\"
-    else
-      \"\\(\$windows[\$i].id)\\t\\(\$windows[\$i].label)\"
-    end" <<<"$tree_json")
-if [ -z "$menu_rows" ]; then
+records=$(jq -r '
+  (map(select(.mark == "")) | reverse) + map(select(.mark != ""))
+  | .[] | [.id, (if .mark == "" then "-" else .mark end), .label] | @tsv
+' <<<"$entries")
+[[ -n "$records" ]] || {
   notify-send -a scratchpad -i window -t 2000 Scratchpad 'No scratchpad windows'
   exit 0
-fi
+}
 
 items=()
-item_windows=()
-entry_index=0
-while IFS=$'\t' read -r window_id label; do
-  if [[ "$window_id" == -1 ]]; then
-    items+=("$label")
-    item_windows+=(-1)
-    continue
+target_ids=()
+target_marks=()
+popup_header_added=false
+while IFS=$'\t' read -r id mark label; do
+  if [[ "$mark" != - && "$popup_header_added" == false ]]; then
+    items+=('────────── PHÍM TẮT ──────────')
+    target_ids+=(-1)
+    target_marks+=(-)
+    popup_header_added=true
   fi
-  ((entry_index += 1))
-  items+=("$entry_index. $label")
-  item_windows+=("$window_id")
-done <<<"$menu_rows"
-rows=${#items[@]}
-[ "$rows" -le 8 ] || rows=8
-choice=$(
-  for index in "${!items[@]}"; do
-    printf '%s\n' "${items[index]}"
-  done | menu_pick S "$rows" 0 'Type to filter · Enter · Esc'
-) || exit 0
-[[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -lt "${#items[@]}" ] || exit 0
-id=${item_windows[$choice]}
-[[ "$id" =~ ^[0-9]+$ ]] || exit 1
+  items+=("$(( ${#items[@]} + 1 )). $label")
+  target_ids+=("$id")
+  target_marks+=("$mark")
+done <<<"$records"
 
-if response=$(swaymsg -r "[con_id=$id workspace=__focused__] focus"); then
+rows=${#items[@]}
+((rows <= 8)) || rows=8
+selected=$(
+  printf '%s\n' "${items[@]}" |
+    tofi --history=false --require-match=true --num-results="$rows" \
+      --prompt-text='S ❯ ' --placeholder-text='Type to filter · Enter · Esc'
+) || exit 0
+if [[ "$selected" =~ ^([0-9]+)\. ]]; then
+  choice=$((BASH_REMATCH[1] - 1))
+else
   exit 0
 fi
-case "$response" in
-*'"error": "No matching node."'*) ;;
-*)
-  printf '%s\n' "$response" >&2
+[[ "$choice" -lt "${#items[@]}" ]] || exit 0
+
+id=${target_ids[$choice]}
+[[ "$id" =~ ^[0-9]+$ ]] || exit 0
+mark=${target_marks[$choice]}
+if [[ "$mark" == - ]]; then
+  criterion="con_id=$id"
+else
+  criterion="con_mark=\"^${mark}$\""
+fi
+
+if ! response=$(swaymsg -r "[$criterion] move container to workspace current, focus"); then
+  notify-send -a scratchpad -i window -u critical -t 10000 \
+    'Scratchpad error' "Could not show $criterion: $response" || true
+  printf 'scratchpad-menu: could not show window %s\n%s\n' "$id" "$response" >&2
   exit 1
-  ;;
-esac
-exec swaymsg -q "[con_id=$id] move container to workspace current, move scratchpad, scratchpad show"
+fi
