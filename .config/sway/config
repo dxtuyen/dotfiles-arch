@@ -196,7 +196,7 @@ bindsym $mod+Shift+b exec systemctl --user kill --signal=SIGUSR1 --kill-whom=mai
 # Mod+p opens utilities; Mod+Shift+p opens power actions.
 bindsym $mod+p exec ~/.local/bin/utilities
 bindsym $mod+Shift+p exec ~/.local/bin/utilities --power
-bindsym $mod+Escape exec ~/.local/bin/lock-screen
+bindsym $mod+Escape exec systemctl --user start swaylock.service
 # Quick language tools: Mod+t translates Vietnamese to English; Shift reverses it;
 # Ctrl+t fixes English. Optional context prefixes: [phi], [sci], [lit], [cas].
 bindsym --to-code --no-repeat $mod+t exec ~/.local/bin/quick-lang vi-en

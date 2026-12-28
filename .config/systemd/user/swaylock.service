@@ -8,4 +8,3 @@ Type=notify
 After=sway-session.target
 Description=Sway screen lock
 PartOf=sway-session.target
-Wants=locked-display.service

@@ -18,7 +18,7 @@ case "${1:-}" in
       } | menu_pick Power 7 0 'Search · ↓/PgDn · Enter · Esc' "$state_home/tofi-power-history"
     ) || exit 0
     case "$choice" in
-      0) exec "$HOME/.local/bin/lock-screen" ;;
+      0) exec systemctl --user start swaylock.service ;;
       1)
         if [ -f /etc/systemd/sleep.conf.d/10-laptop.conf ]; then
           exec systemctl suspend-then-hibernate

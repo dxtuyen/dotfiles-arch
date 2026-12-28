@@ -4,10 +4,13 @@ WantedBy=sway-session.target
 [Service]
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
 ExecStart=/usr/bin/swayidle -w \
+  before-sleep '/usr/bin/systemctl --user start swaylock.service' \
+  lock '/usr/bin/systemctl --user start swaylock.service' \
+  after-resume '/usr/bin/systemctl --user --no-block stop idle-suspend.timer idle-suspend.service; /usr/bin/swaymsg "output * power on"' \
   idlehint 600 \
   timeout 300 '/usr/bin/swaymsg "output * power off"' \
   resume '/usr/bin/swaymsg "output * power on"' \
-  timeout 600 '%h/.local/bin/lock-screen' \
+  timeout 600 '/usr/bin/systemctl --user start swaylock.service' \
   timeout 900 '/usr/bin/systemctl --user start idle-suspend.timer' \
   resume '/usr/bin/systemctl --user stop idle-suspend.timer idle-suspend.service'
 

@@ -10,4 +10,6 @@ greetd gọi `/usr/local/bin/dotfiles-sway`, rồi wrapper trong `~/.local/bin/`
 | Tắt màn hình, khóa và ngủ khi idle | `~/.config/systemd/user/swayidle.service`, `~/.local/bin/idle-suspend` |
 | Nắp máy, hibernate và pin | `~/dotfiles-arch/system/etc/systemd/`, `~/dotfiles-arch/system/etc/UPower/` |
 
+Một `swayidle.service` quản lý idle, khóa trước khi ngủ, lock từ logind và resume. Nó gọi `swaylock.service` trực tiếp. Sau 15 phút idle, `idle-suspend.timer` bắt đầu kiểm tra chính sách pin/inhibitor; không còn service `session-lock` hay `locked-display` riêng.
+
 Khi đăng nhập được nhưng thiếu Waybar hoặc bộ gõ, xem `systemctl --user status sway-session.target waybar.service fcitx5.service`. Nếu không vào được Sway, kiểm tra greetd từ TTY theo [hướng dẫn cài](installation.md#11-nếu-không-vào-được-desktop).
