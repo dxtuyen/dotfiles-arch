@@ -46,7 +46,7 @@ smart_borders off
 
 # Brighter selected tabs; inactive groups retain a quieter selection.
 # Muted beige focus border; soft ochre indicates the next split.
-client.focused           #d4be98 #504945 #ddc7a1 #c5a87c #d4be98
+client.focused           #d4be98 #504945 #ddc7a1 #a9b665 #d4be98
 client.focused_inactive  #665c54 #3c3836 #d4be98 #665c54 #665c54
 client.unfocused         #665c54 #282828 #a89984 #665c54 #665c54
 client.urgent            #e78a4e #282828 #e78a4e #45403d #e78a4e
