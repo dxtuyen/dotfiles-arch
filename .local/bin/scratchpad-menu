@@ -52,14 +52,14 @@ items=()
 target_ids=()
 target_marks=()
 popup_header_added=false
+item_number=0
 while IFS=$'\t' read -r id mark label; do
   if [[ "$mark" != - && "$popup_header_added" == false ]]; then
     items+=('────────── PHÍM TẮT ──────────')
-    target_ids+=(-1)
-    target_marks+=(-)
     popup_header_added=true
   fi
-  items+=("$(( ${#items[@]} + 1 )). $label")
+  item_number=$((item_number + 1))
+  items+=("$item_number. $label")
   target_ids+=("$id")
   target_marks+=("$mark")
 done <<<"$records"
@@ -76,7 +76,7 @@ if [[ "$selected" =~ ^([0-9]+)\. ]]; then
 else
   exit 0
 fi
-[[ "$choice" -lt "${#items[@]}" ]] || exit 0
+[[ "$choice" -ge 0 && "$choice" -lt "${#target_ids[@]}" ]] || exit 0
 
 id=${target_ids[$choice]}
 [[ "$id" =~ ^[0-9]+$ ]] || exit 0
