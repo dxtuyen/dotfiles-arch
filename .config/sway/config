@@ -35,6 +35,8 @@ default_border pixel 2
 default_floating_border pixel 2
 font pango:monospace 10
 title_align left
+titlebar_padding 8 4
+titlebar_border_thickness 1
 # $mod + left/right mouse button = move/resize floating windows.
 floating_modifier $mod normal
 focus_follows_mouse yes
@@ -45,8 +47,8 @@ smart_borders off
 # Brighter selected tabs; inactive groups retain a quieter selection.
 # Muted beige focus border; soft ochre indicates the next split.
 client.focused           #a89984 #3c3836 #ddc7a1 #c5a87c #a89984
-client.focused_inactive  #45403d #32302f #d4be98 #45403d #45403d
-client.unfocused         #3c3836 #282828 #a89984 #3c3836 #3c3836
+client.focused_inactive  #665c54 #32302f #d4be98 #665c54 #665c54
+client.unfocused         #665c54 #282828 #a89984 #665c54 #665c54
 client.urgent            #e78a4e #282828 #e78a4e #45403d #e78a4e
 client.placeholder       #282828 #282828 #d4be98 #45403d #45403d
 client.background        #282828
